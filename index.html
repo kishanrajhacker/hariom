@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARIOM | A Cinema of Love</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500&display=swap');
+
+:root{
+  --gold:#d9bd83;
+  --gold2:#f1d9a5;
+  --bg:#100810;
+  --glass:rgba(18,9,19,.72);
+  --glass-border:rgba(218,188,133,.42);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:#f8e9d0;
+  font-family:Montserrat,Arial,sans-serif;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+::selection{background:rgba(217,189,131,.35);color:#fff}
+
+/* ============ SCREENS ============ */
+.screen{
+  display:none;
+  position:relative;
+  width:100%;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow:hidden;
+}
+.screen.active{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:cinematicIn .9s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes cinematicIn{
+  from{opacity:0;transform:scale(1.04) translateY(14px);filter:blur(6px)}
+  to{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
+}
+
+/* ============ MUSIC BUTTON ============ */
+#musicBtn{
+  position:fixed;
+  z-index:1000;
+  top:16px;
+  right:15px;
+  padding:12px 16px;
+  color:var(--gold2);
+  background:rgba(10,5,12,.82);
+  border:1px solid var(--gold);
+  letter-spacing:2px;
+  font-size:10px;
+  backdrop-filter:blur(14px);
+  border-radius:2px;
+  transition:.35s;
+  box-shadow:0 0 22px rgba(217,189,131,.18);
+}
+#musicBtn:hover{
+  box-shadow:0 0 34px rgba(217,189,131,.42);
+  transform:translateY(-1px);
+}
+#musicBtn.playing{
+  border-color:var(--gold2);
+  color:#fff;
+  box-shadow:0 0 38px rgba(241,217,165,.5);
+}
+
+/* ============ TOAST ============ */
+#toast{
+  position:fixed;
+  z-index:1100;
+  left:50%;
+  bottom:28px;
+  transform:translateX(-50%) translateY(20px);
+  max-width:88%;
+  padding:12px 18px;
+  background:rgba(18,9,19,.96);
+  border:1px solid var(--gold);
+  color:var(--gold2);
+  font-size:12px;
+  letter-spacing:1px;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.35s;
+  border-radius:2px;
+  backdrop-filter:blur(12px);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ TYPOGRAPHY ============ */
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:7px;text-transform:uppercase}
+.main-title{
+  font-family:Cinzel,serif;
+  color:var(--gold2);
+  font-size:clamp(36px,8vw,76px);
+  letter-spacing:10px;
+  text-shadow:0 0 35px rgba(224,184,113,.45),0 0 80px rgba(224,184,113,.18);
+}
+.sub-title{font-family:"Cormorant Garamond",serif;font-size:clamp(24px,4vw,36px);font-style:italic}
+.gold-line{
+  width:90px;height:1px;background:var(--gold);margin:24px auto;
+  box-shadow:0 0 15px var(--gold);
+  position:relative;
+}
+.gold-line::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--gold2);
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 12px var(--gold2);
+}
+
+/* ============ INTRO ============ */
+.intro{
+  flex-direction:column;text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 70%,#59233f,transparent 55%),
+    radial-gradient(ellipse at 50% 20%,#211021,#080609 75%);
+}
+.intro-circle{
+  width:min(88vw,620px);height:min(88vw,620px);
+  max-height:620px;
+  border:1px solid rgba(222,190,137,.65);
+  border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;
+  box-shadow:0 0 70px rgba(214,166,103,.15),inset 0 0 80px rgba(214,166,103,.08);
+  animation:glow 4s ease-in-out infinite alternate;
+  position:relative;
+}
+.intro-circle::before{
+  content:"";position:absolute;inset:-1px;border-radius:50%;
+  border:1px dashed rgba(222,190,137,.22);
+  animation:spinSlow 60s linear infinite;
+}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes glow{to{box-shadow:0 0 110px rgba(214,166,103,.38),inset 0 0 100px rgba(214,166,103,.12)}}
+.intro .main-title{margin:55px 0 15px}
+.intro-small{color:var(--gold);letter-spacing:5px;font-size:9px;margin-top:20px}
+.intro-bottom{
+  position:absolute;bottom:30px;
+  color:#bba58a;letter-spacing:5px;font-size:9px;
+  animation:pulseSoft 3s ease-in-out infinite;
+}
+@keyframes pulseSoft{50%{opacity:.45}}
+
+/* ============ SETUP ============ */
+.setup{
+  padding:85px 16px 35px;
+  background:
+    radial-gradient(ellipse at 50% 30%,#54243e,transparent 65%),
+    linear-gradient(145deg,#100811,#1b0c1c);
+}
+.panel{
+  width:min(92%,520px);
+  margin:auto;
+  padding:38px 26px;
+  text-align:center;
+  border:1px solid var(--glass-border);
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  box-shadow:0 25px 90px rgba(0,0,0,.55),inset 0 0 60px rgba(217,189,131,.05);
+  border-radius:3px;
+  position:relative;
+  overflow:hidden;
+}
+.panel::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold2),transparent);
+  opacity:.6;
+}
+.panel h2{
+  font-family:Cinzel,serif;color:var(--gold2);
+  font-size:24px;letter-spacing:3px;margin:18px 0;
+}
+.panel p{color:#c6b3a5;font-size:12px;line-height:1.8}
+.field{text-align:left;margin:21px 0}
+.field label{
+  display:block;color:var(--gold);
+  letter-spacing:2px;font-size:10px;margin-bottom:10px;
+}
+.field input,.field select{
+  width:100%;padding:15px;color:#f7e8d0;
+  background:#1c101c;
+  border:1px solid rgba(218,188,133,.4);
+  outline:none;
+  border-radius:2px;
+  transition:.3s;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--gold2);
+  box-shadow:0 0 0 3px rgba(217,189,131,.12),0 0 24px rgba(217,189,131,.18);
+}
+.field input.error{
+  border-color:#e58a8a;
+  box-shadow:0 0 12px rgba(229,138,138,.4);
+  animation:shake .35s;
+}
+@keyframes shake{
+  25%{transform:translateX(-4px)}75%{transform:translateX(4px)}
+}
+.field select option{background:#1c101c}
+.action-btn{
+  border:1px solid var(--gold);
+  background:linear-gradient(120deg,#8c5c39,#c6a16b);
+  color:#160d12;
+  padding:14px 24px;
+  letter-spacing:2px;
+  font-size:10px;
+  font-weight:600;
+  transition:.3s;
+  margin-top:12px;
+  border-radius:2px;
+  position:relative;
+  overflow:hidden;
+}
+.action-btn::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent);
+  transform:translateX(-120%);
+  transition:.6s;
+}
+.action-btn:hover{
+  box-shadow:0 0 34px rgba(218,188,133,.45);
+  transform:translateY(-2px);
+}
+.action-btn:hover::after{transform:translateX(120%)}
+.outline-btn{
+  border:1px solid rgba(218,188,133,.7);
+  color:var(--gold2);
+  background:rgba(20,10,20,.7);
+  padding:13px 20px;
+  letter-spacing:2px;
+  font-size:10px;
+  margin-top:12px;
+  border-radius:2px;
+  transition:.3s;
+}
+.outline-btn:hover{
+  border-color:var(--gold2);
+  background:rgba(40,20,40,.85);
+  box-shadow:0 0 22px rgba(218,188,133,.25);
+}
+
+/* ============ PROGRESS ============ */
+.progress-wrap{
+  position:fixed;z-index:900;top:0;left:0;
+  width:100%;height:3px;
+  background:rgba(255,255,255,.08);
+  display:none;
+}
+.progress-wrap.visible{display:block}
+.progress-bar{
+  height:100%;width:0;
+  background:linear-gradient(90deg,#a87945,#f7dfaa);
+  box-shadow:0 0 12px #e8c98b;
+  transition:width .7s cubic-bezier(.2,.7,.2,1);
+}
+
+/* ============ STORY ============ */
+.story{
+  padding:90px 16px 35px;
+  flex-direction:column;
+  text-align:center;
+  position:relative;
+}
+
+/* ---- VIDEO BACKGROUND ---- */
+.video-bg{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  z-index:0;
+}
+.video-bg video{
+  position:absolute;
+  top:50%;left:50%;
+  width:100%;height:100%;
+  min-width:100%;min-height:100%;
+  object-fit:cover;
+  transform:translate(-50%,-50%);
+  opacity:.32;
+  filter:saturate(1.1) contrast(1.05) brightness(.75);
+  will-change:transform;
+}
+.video-bg::after{
+  content:"";
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse at 50% 40%,rgba(10,5,12,.25),transparent 60%),
+    linear-gradient(180deg,rgba(16,8,16,.55),rgba(16,8,16,.78));
+  pointer-events:none;
+}
+.video-overlay-grid{
+  position:absolute;inset:0;
+  z-index:1;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(217,189,131,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(217,189,131,.03) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 80%);
+}
+
+.story-content{
+  position:relative;
+  z-index:5;
+  width:min(92%,760px);
+  padding:34px 27px;
+  border:1px solid var(--glass-border);
+  background:rgba(12,7,17,.72);
+  backdrop-filter:blur(18px);
+  box-shadow:0 20px 90px rgba(0,0,0,.5),inset 0 0 60px rgba(217,189,131,.04);
+  border-radius:3px;
+  overflow:hidden;
+}
+.story-content::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold2),transparent);
+  opacity:.55;
+}
+.page-number{
+  color:var(--gold);
+  letter-spacing:4px;
+  font-size:10px;
+  display:inline-block;
+  padding:5px 14px;
+  border:1px solid rgba(217,189,131,.28);
+  border-radius:100px;
+  background:rgba(217,189,131,.06);
+}
+.story h1{
+  font-family:Cinzel,serif;
+  font-size:clamp(24px,5vw,42px);
+  color:var(--gold2);
+  letter-spacing:3px;
+  margin:22px 0 12px;
+  overflow-wrap:anywhere;
+  text-shadow:0 0 28px rgba(224,184,113,.25);
+}
+.story-subtitle{
+  font-family:"Cormorant Garamond",serif;
+  font-style:italic;
+  font-size:25px;
+  color:#e8d3b3;
+  margin-bottom:24px;
+}
+.story-text{
+  color:#e3d6c8;
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(19px,3vw,23px);
+  line-height:1.8;
+  white-space:pre-line;
+  animation:textReveal 1s ease both;
+}
+@keyframes textReveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.shayari{
+  color:var(--gold2);
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(21px,3vw,26px);
+  font-style:italic;
+  line-height:1.65;
+  white-space:pre-line;
+  margin-top:26px;
+  opacity:0;
+  transform:translateY(15px);
+  padding:16px 18px;
+  border-left:1px solid rgba(217,189,131,.35);
+  border-right:1px solid rgba(217,189,131,.35);
+  background:rgba(217,189,131,.04);
+  border-radius:2px;
+}
+.shayari.reveal{animation:shayariReveal 1.5s ease forwards}
+@keyframes shayariReveal{to{opacity:1;transform:translateY(0)}}
+.hint{color:var(--gold);font-size:11px;margin-top:20px;letter-spacing:2px;animation:pulseSoft 2.4s ease-in-out infinite}
+.aesthetic{color:var(--gold);letter-spacing:8px;font-size:10px;margin-top:28px;opacity:.75}
+.nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* ============ PAGE FALLBACK BACKGROUNDS ============ */
+.page1{background:radial-gradient(circle at 50% 40%,rgba(180,95,120,.22),transparent 35%),radial-gradient(ellipse at 50% 20%,#642b47,transparent 60%),linear-gradient(140deg,#110a17,#27101f)}
+.page2{background:radial-gradient(ellipse at 50% 80%,#652d4a,transparent 55%),linear-gradient(150deg,#100c20,#351329)}
+.page3{background:radial-gradient(ellipse at 30% 40%,#373d91,transparent 35%),radial-gradient(ellipse at 70% 70%,#48236c,transparent 40%),linear-gradient(145deg,#030611,#11132e,#160c25)}
+.page4{background:radial-gradient(circle at 75% 18%,rgba(225,222,195,.2),transparent 20%),linear-gradient(145deg,#071021,#17213c,#100d22)}
+.page5{background:radial-gradient(ellipse at 50% 50%,#682543,transparent 60%),radial-gradient(circle at 20% 20%,#713a62,transparent 30%),linear-gradient(140deg,#100813,#2d1024)}
+.page6{background:radial-gradient(circle at 50% 40%,rgba(218,188,133,.24),transparent 35%),radial-gradient(ellipse at 50% 50%,#713c4d,transparent 55%),linear-gradient(145deg,#120811,#321426,#0d0810)}
+.page7{background:radial-gradient(circle at 50% 45%,rgba(241,217,165,.28),transparent 40%),radial-gradient(ellipse at 50% 50%,#7a3f52,transparent 58%),linear-gradient(145deg,#120811,#3a1730,#0d0810)}
+
+/* ============ STARS & PARTICLES ============ */
+.stars{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%,#fff,transparent),
+    radial-gradient(1px 1px at 70% 20%,#fff,transparent),
+    radial-gradient(2px 2px at 80% 75%,#e8d8b6,transparent),
+    radial-gradient(1px 1px at 35% 80%,#fff,transparent),
+    radial-gradient(2px 2px at 50% 50%,#fff,transparent);
+  background-size:190px 190px;
+  animation:starMove 35s linear infinite;
+  opacity:.6;
+}
+@keyframes starMove{to{background-position:0 190px}}
+.particle-area{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.particle{
+  position:absolute;bottom:-20px;
+  width:4px;height:4px;border-radius:50%;
+  background:#f1d9a5;
+  box-shadow:0 0 10px #f1d9a5;
+  opacity:.7;
+  animation:particleRise linear infinite;
+}
+@keyframes particleRise{to{transform:translateY(-110vh) translateX(35px);opacity:0}}
+
+/* ============ MOON & CLOUDS ============ */
+.moon{
+  position:absolute;top:8%;right:12%;
+  width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff8dc,#e4d4a9 60%,#a89a83);
+  box-shadow:0 0 35px #d8d0ac,0 0 100px rgba(211,205,174,.4);
+  animation:moonFloat 6s ease-in-out infinite;
+  pointer-events:none;z-index:2;
+}
+@keyframes moonFloat{50%{transform:translateY(13px)}}
+.cloud{
+  position:absolute;width:240px;height:55px;
+  background:rgba(190,190,220,.13);
+  border-radius:50%;filter:blur(12px);
+  animation:cloudMove 22s linear infinite;
+  pointer-events:none;z-index:2;
+}
+.cloud.one{top:25%;left:-250px}
+.cloud.two{top:70%;left:-280px;animation-delay:-10s}
+@keyframes cloudMove{to{transform:translateX(130vw)}}
+
+/* ============ BALLOONS ============ */
+.balloon-area{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+#balloonArea{z-index:6}
+.balloon{
+  position:absolute;bottom:-150px;
+  width:46px;height:60px;
+  border-radius:50% 50% 45% 45%;
+  border:1px solid rgba(255,255,255,.4);
+  pointer-events:auto;cursor:pointer;
+  box-shadow:inset -8px -8px 15px rgba(0,0,0,.2);
+  animation:balloonUp linear infinite;
+  opacity:.9;
+}
+.balloon:after{content:"";position:absolute;left:50%;top:59px;width:1px;height:65px;background:rgba(255,255,255,.5)}
+.balloon:before{content:"";position:absolute;inset:-14px}
+@keyframes balloonUp{to{transform:translateY(-125vh) rotate(15deg)}}
+
+/* ============ HEARTS ============ */
+.heart{
+  position:absolute;bottom:-60px;
+  color:#f3b2c7;font-size:25px;opacity:.8;
+  animation:heartUp linear infinite;
+  pointer-events:none;z-index:4;
+}
+@keyframes heartUp{to{transform:translateY(-120vh) rotate(40deg);opacity:0}}
+
+/* ============ FINAL PAGE ============ */
+.final-love{
+  font-family:Cinzel,serif;
+  font-size:clamp(25px,6vw,52px);
+  letter-spacing:4px;
+  color:var(--gold2);
+  text-shadow:0 0 30px rgba(255,214,158,.5);
+  margin-top:25px;
+  overflow-wrap:anywhere;
+  animation:finalGlow 2.5s ease-in-out infinite alternate;
+}
+@keyframes finalGlow{to{text-shadow:0 0 45px #f1d9a5,0 0 75px #bd8b55}}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#0a050c}
+::-webkit-scrollbar-thumb{background:linear-gradient(#a87945,#e8c98b);border-radius:10px}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:600px){
+  .story-content{padding:27px 18px}
+  .moon{width:65px;height:65px;top:9%;right:7%}
+  #musicBtn{top:12px;right:12px;padding:10px 12px}
+  .intro .main-title{letter-spacing:6px}
+  .eyebrow{letter-spacing:5px}
+  .story{padding-top:75px}
+  .cloud{filter:blur(8px)}
+  .video-bg video{opacity:.24}
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+<button id="musicBtn" type="button">♫ MUSIC OFF</button>
+<div id="toast"></div>
+
+<!-- ============ INTRO ============ -->
+<section id="intro" class="screen intro active">
+  <div class="intro-circle">
+    <div class="eyebrow">W E L C O M E &nbsp; T O</div>
+    <h1 class="main-title">HARIOM</h1>
+    <div class="gold-line"></div>
+    <div class="sub-title">A Cinema of Love</div>
+    <div class="intro-small">A LITTLE WORLD OF FEELINGS</div>
+  </div>
+  <div class="intro-bottom">A E S T H E T I C • E L E G A N C E</div>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section id="setup" class="screen setup">
+  <div class="panel">
+    <div class="eyebrow">YOUR STORY BEGINS</div>
+    <h2>CREATE YOUR WORLD</h2>
+    <p>Aapke special person ke liye ek khoobsurat kahani.</p>
+
+    <div class="field">
+      <label for="personName">THEIR NAME</label>
+      <input id="personName" type="text" placeholder="Enter their name" maxlength="35" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="relationship">THEY ARE YOUR</label>
+      <select id="relationship">
+        <option value="Girlfriend">Girlfriend</option>
+        <option value="Boyfriend">Boyfriend</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="loveMode">YOUR LOVE STORY</label>
+      <select id="loveMode">
+        <option value="offline">Offline Pyar</option>
+        <option value="online">Online Pyar</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="language">LANGUAGE</label>
+      <select id="language">
+        <option value="hindi">Hindi (Roman)</option>
+        <option value="english">English</option>
+      </select>
+    </div>
+
+    <button id="startBtn" class="action-btn" type="button">BEGIN THE STORY ✦</button>
+  </div>
+</section>
+
+<!-- ============ PAGE 1 ============ -->
+<section id="page1" class="screen story page1">
+  <div class="video-bg">
+    <video class="bgVideo" muted loop playsinline preload="auto" poster="">
+      <source src="video.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="video-overlay-grid"></div>
+  <div class="stars"></div><div class="particle-area"></div>
+  <div class="story-content">
+    <div class="page-number"></div>
+    <h1 class="heading"></h1>
+    <div class="story-subtitle"></div>
+    <p class="story-text"></p><div class="shayari"></div>
+    <div class="aesthetic">A E S T H E T I C</div>
+    <div class="nav">
+      <button class="outline-btn" data-prev="setup">BACK</button>
+      <button class="action-btn" data-next="2">NEXT PAGE →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section id="page2" class="screen story page2">
+  <div class="video-bg">
+    <video class="bgVideo" muted loop playsinline preload="auto">
+      <source src="video1.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="video-overlay-grid"></div>
+  <div class="particle-area"></div>
+  <div class="balloon-area" id="balloonArea"></div>
+  <div class="story-content">
+    <div class="page-number"></div>
+    <h1 class="heading"></h1>
+    <div class="story-subtitle"></div>
+    <p class="story-text"></p><div class="shayari"></div>
+    <p class="hint" id="tapHint"></p>
+    <div class="aesthetic">A E S T H E T I C</div>
+    <div class="nav">
+      <button class="outline-btn" data-prev="1">← BACK</button>
+      <button class="action-btn" data-next="3">NEXT PAGE →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section id="page3" class="screen story page3">
+  <div class="video-bg">
+    <video class="bgVideo" muted loop playsinline preload="auto">
+      <source src="video2.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="video-overlay-grid"></div>
+  <div class="stars"></div><div class="particle-area"></div>
+  <div class="moon"></div><div class="cloud one"></div><div class="cloud two"></div>
+  <div class="story-content">
+    <div class="page-number"></div>
+    <h1 class="heading"></h1>
+    <div class="story-subtitle"></div>
+    <p class="story-text"></p><div class="shayari"></div>
+    <div class="aesthetic">A E S T H E T I C</div>
+    <div class="nav">
+      <button class="outline-btn" data-prev="2">← BACK</button>
+      <button class="action-btn" data-next="4">NEXT PAGE →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 4 ============ -->
+<section id="page4" class="screen story page4">
+  <div class="video-bg">
+    <video class="bgVideo" muted loop playsinline preload="auto">
+      <source src="video3.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="video-overlay-grid"></div>
+  <div class="stars"></div><div class="particle-area"></div>
+  <div class="moon"></div><div class="cloud one"></div><div class="cloud two"></div>
+  <div class="story-content">
+    <div class="page-number"></div>
+    <h1 class="heading"></h1>
+    <div class="story-subtitle"></div>
+    <p class="story-text"></p><div class="shayari"></div>
+    <div class="aesthetic">A E S T H E T I C</div>
+    <div class="nav">
+      <button class="outline-btn" data-prev="3">← BACK</button>
+      <button class="action-btn" data-next="5">NEXT PAGE →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 5 ============ -->
+<section id="page5" class="screen story page5">
+  <div class="video-bg">
+    <video class="bgVideo" muted loop playsinline preload="auto">
+      <source src="video4.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="video-overlay-grid"></div>
+  <div class="stars"></div><div class="particle-area"></div>
+  <div id="heartArea" class="balloon-area"></div>
+  <div class="story-content">
+    <div class="page-number"></div>
+    <h1 class="heading"></h1>
+    <div class="story-subtitle"></div>
+    <p class="story-text"></p><div class="shayari"></div>
+    <div class="aesthetic">A E S T H E T I C</div>
+    <div class="nav">
+      <button class="outline-btn" data-prev="4">← BACK</button>
+      <button class="action-btn" data-next="6">NEXT PAGE →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 6 ============ -->
+<section id="page6" class="screen story page6">
+  <div class="video-bg">
+    <video class="bgVideo" muted loop playsinline preload="auto">
+      <source src="video5.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="video-overlay-grid"></div>
+  <div class="stars"></div><div class="particle-area"></div>
+  <div class="moon"></div>
+  <div class="story-content">
+    <div class="page-number"></div>
+    <h1 class="heading"></h1>
+    <div class="story-subtitle"></div>
+    <p class="story-text"></p><div class="shayari"></div>
+    <div class="aesthetic">A E S T H E T I C</div>
+    <div class="nav">
+      <button class="outline-btn" data-prev="5">← BACK</button>
+      <button class="action-btn" data-next="7">FINAL PAGE →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 7 (FINAL) ============ -->
+<section id="page7" class="screen story page7">
+  <div class="video-bg">
+    <video class="bgVideo" muted loop playsinline preload="auto">
+      <source src="video6.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="video-overlay-grid"></div>
+  <div class="stars"></div><div class="particle-area"></div>
+  <div class="moon"></div>
+  <div id="finalHearts" class="balloon-area"></div>
+  <div class="story-content">
+    <div class="page-number"></div>
+    <h1 class="heading"></h1>
+    <div class="story-subtitle"></div>
+    <p class="story-text"></p><div class="shayari"></div>
+    <div class="final-love" id="finalLove">I LOVE YOU</div>
+    <div class="aesthetic">A E S T H E T I C</div>
+    <div class="nav">
+      <button class="outline-btn" data-prev="6">← BACK</button>
+      <button class="action-btn" id="shareBtn">SHARE STORY ✦</button>
+      <button class="outline-btn" id="restartBtn">RESTART ↻</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AUDIO (hariom.mp3) ============ -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="hariom.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+"use strict";
+
+let person="";
+let mode="offline";
+let language="hindi";
+let relationship="Girlfriend";
+let musicOn=false;
+let introTimer=null;
+let toastTimer=null;
+
+const $=id=>document.getElementById(id);
+const bgMusic=$("bgMusic");
+
+/* ============ TOAST ============ */
+function toast(msg){
+  const t=$("toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* ============ SCREEN NAVIGATION ============ */
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const target=$(id);
+  if(target)target.classList.add("active");
+  $("progressWrap").classList.toggle("visible",id.startsWith("page"));
+  window.scrollTo(0,0);
+  // Pause all videos except the active screen's video
+  document.querySelectorAll(".bgVideo").forEach(v=>{
+    if(v.closest(".screen.active")){
+      v.play().catch(()=>{});
+    }else{
+      v.pause();
+    }
+  });
+}
+
+/* ============ PAGE LABELS + SUBTITLES ============ */
+const labels={
+hindi:[
+["01 / 07 — SHURUAAT","Ek khoobsurat ehsaas..."],
+["02 / 07 — CHHOTA SA JASHN","Khushiyon se bhara aasman..."],
+["03 / 07 — GALAXY AUR CHAANDNI","Sitaaron ke beech kahin..."],
+["04 / 07 — CHAAND KE NEECHE","Yaadon se saji ek raat..."],
+["05 / 07 — UDTE HUE DIL","Hazaron chhote ehsaas..."],
+["06 / 07 — DIL KI GEHRAIYON SE","Kuch ankahe jazbaat..."],
+["07 / 07 — HAMESHA AUR HAMESHA","Sabse khoobsurat hissa aap ho..."]
+],
+english:[
+["01 / 07 — THE BEGINNING","A beautiful feeling..."],
+["02 / 07 — LITTLE CELEBRATION","A sky full of happiness..."],
+["03 / 07 — GALAXY MOONLIGHT","Somewhere among the stars..."],
+["04 / 07 — UNDER THE MOON","A night made of memories..."],
+["05 / 07 — FLYING HEARTS","A thousand little feelings..."],
+["06 / 07 — FROM THE DEPTHS","Some unspoken emotions..."],
+["07 / 07 — FOREVER & ALWAYS","The most beautiful part is you..."]
+]
+};
+
+const ui={
+hindi:{tap:"BALLOONS PAR TAP KARKE UNHE PHODO",noName:"Pehle naam likhiye.",copied:"Poori kahani copy ho gayi!",shareFail:"Share nahi ho paya, dobara try karo."},
+english:{tap:"TAP THE BALLOONS TO POP THEM",noName:"Please enter a name first.",copied:"Complete story copied!",shareFail:"Could not share, please try again."}
+};
+
+/* ============ STORIES (7 pages) ============ */
+const stories={
+hindi:{
+offline:[
+["Aap meri khoobsurat feeling ho","Aap meri zindagi ka woh hissa ban gaye ho jise main kabhi bhula nahi sakta. Aapki jagah mere dil mein bahut khaas hai. Har din bas yahi chahta hoon ki aap hamesha khush rahein. Main aapko sirf aaj nahi, har aane wale kal mein bhi utna hi chahta hoon.","Aapko bhulana mere bas ki baat nahi,\nAapse door rehna aasaan baat nahi.\nDil mein aapke liye jo jagah hai,\nWoh kisi aur ke liye khaas baat nahi."],
+["Aap meri khushi ho","Kabhi kabhi kuch log zindagi mein itne khaas ho jaate hain ki unki khushi apni khushi lagne lagti hai. Aap mere liye wahi ehsaas ho. Aapka saath mere liye ek khoobsurat tohfa hai. Main chahta hoon ki aapki zindagi hamesha muskurahaton se bhari rahe.","Har khushi mein aapka naam rahe,\nHar dua mein aapka paighaam rahe.\nAap yun hi muskurate rahein,\nMere dil mein bas aapka mukaam rahe."],
+["Aap meri galaxy ho","Is bade se jahaan mein har kisi ki apni ek duniya hoti hai. Meri duniya mein aapki jagah sabse khaas hai. Jaise aasman mein sitare apni roshni se chamakte hain, waise hi aap meri zindagi ko khoobsurat banate ho.","Sitaaron se saja aasman ho aap,\nMeri har dua ka armaan ho aap.\nDuniya chahe kitni bhi badi ho,\nMere liye sabse khaas ho aap."],
+["Aap chaand si roshni ho","Raat kitni bhi khamosh kyun na ho, chaand apni roshni se use khoobsurat bana deta hai. Mere liye aapka hona bhi kuch aisa hi hai. Aapki khushi mere liye bahut maayne rakhti hai. Bas aap hamesha khush rahein, yahi meri khwahish hai.","Chaand ki roshni se raat sajti hai,\nAapki khushi se meri duniya hansti hai.\nAap saath rahein ya door,\nDil mein aapki jagah hamesha rehti hai."],
+["Mere dil ki har dhadkan","Kuch ehsaas alfaazon mein poore nahi utar paate. Aapke liye mere dil mein bhi kuch aisa hi hai. Main chahta hoon ki har mushkil waqt mein aapko mera saath aur har achhe pal mein meri khushi mehsoos ho.","Hawaon mein ek paighaam bhejta hoon,\nAapke naam apna har armaan bhejta hoon.\nBas itna samajh lijiye,\nAapko dil se bahut chahta hoon."],
+["Dil ki gehrai se","Kuch baatein keh nahi jaate, bas mehsoos ki jaati hain. Aapke liye mere dil mein wahi kuch hai. Main chahta hoon ki aap kabhi akeli mehsoos na karein. Har kadam par mera saath hamesha aapke saath rahega.","Lafzon mein bayaan na kar sakoon,\nJo ehsaas dil mein hai.\nBas itna jaan lijiye,\nAap mere liye sab kuch ho."],
+["Meri kahani ka sabse haseen hissa","Aaj is chhoti si kahani ke aakhri panne par bas itna kehna hai ki aap mere liye bahut khaas ho. Main aapko bhula nahi sakta, kyunki aapke liye mere dil mein sachche ehsaas hain. Aapki muskurahat hamesha bani rahe.","Aap meri duniya ki sabse khoobsurat baat ho,\nMere har khwab ka ek haseen ehsaas ho.\nBas yun hi khush rehna hamesha,\nAap mere liye bahut khaas ho."]
+],
+online:[
+["Ek online ehsaas","Jab se aapse online baat karna shuru kiya, tab se aap mere liye ek khaas ehsaas ban gaye. Screen ke us paar rehkar bhi aapki baatein mere din ko khoobsurat bana deti hain. Kabhi kabhi ek chhota sa message bhi chehre par muskurahat le aata hai.","Online baaton ka ek alag hi ehsaas hai,\nAapka message mere liye khaas hai.\nDoor hokar bhi dil ke paas ho,\nAap meri kahani ka khoobsurat raaz ho."],
+["Aapka ek message","Kabhi kabhi aapka ek message poore din ko achha bana deta hai. Baat chahe chhoti ho ya lambi, aapse baat karna hamesha achha lagta hai. Faasle apni jagah hain, lekin mere ehsaas apni jagah sachche hain.","Ek notification se muskurahat aa jaati hai,\nAapki baat se shaam saj jaati hai.\nDooriyon ka kya hai,\nJab yaadon mein aapki jagah ban jaati hai."],
+["Do dil, ek galaxy","Internet ne humein ek doosre se baat karne ka mauka diya, lekin is connection ko khaas mere dil ke ehsaas banate hain. Aap door hokar bhi meri soch mein rehte ho. Jaise sitare door hokar bhi chamakte hain.","Faasle chahe aasman jitne ho,\nEhsaas dil ke paas rehte hain.\nAap online ho ya offline,\nAap mere khayalon mein rehte hain."],
+["Chaand ke neeche aap","Kabhi raat ko aasman dekhkar lagta hai ki duniya kitni badi hai. Phir yaad aata hai ki itni dooriyon ke bawajood hum baat kar sakte hain. Aapke saath judi chhoti chhoti yaadein mere liye bahut anmol hain.","Chaand ke neeche raat suhani hai,\nAapki yaad bhi kitni deewani hai.\nDoor rehkar bhi paas lagte ho,\nYahi toh is rishte ki kahani hai."],
+["Har message mein aap","Aapse judi har chhoti baat mere liye ek yaad ban jaati hai. Main chahta hoon ki hum ek doosre ko samjhein aur ek doosre ki khushi ki izzat karein. Aapki har baat mere liye khaas hai.","Har message mein ek nayi duniya hai,\nAapki har baat ek haseen khushbu hai.\nScreen ke us paar ho aap,\nPhir bhi dil ke sabse kareeb ho aap."],
+["Dil ki gehrai se","Kuch raatein aapki yaad mein khaas ho jaati hain. Aap door ho, lekin aapki baatein mere dil ke bahut paas hain. Main chahta hoon ki yeh connection hamesha itna hi khoobsurat rahe.","Raat ki khamoshi mein aapka naam,\nDil ke kone mein ek pyara paighaam.\nDoor hokar bhi aap paas ho,\nMere liye sabse khaas ho."],
+["Screen ke us paar, dil ke paas","Aaj is kahani ke aakhri panne par bas itna kehna hai ki aap kitne door ho, yeh maayne nahi rakhta. Aapki baatein, aapki muskurahat aur aapki yaad mere dil ke bahut paas hain. Main aapko dil se chahta hoon.","Dooriyon se kabhi pyaar kam nahi hota,\nAapki yaad ka koi mausam nahi hota.\nBas yun hi judi rahe humari raahein,\nAap mere dil ke bahut paas rehte hain."]
+]
+},
+english:{
+offline:[
+["You are my most beautiful feeling","You have become a part of my life that I can never forget. You hold a very special place in my heart. Every day I wish that you stay happy forever. I will care for you today and in every tomorrow to come.","Forgetting you is not in my power,\nStaying away is never easy.\nThe place you hold inside my heart,\nIs not meant for anyone else."],
+["You are my happiness","Sometimes people become so special that their happiness feels like your own. You are that feeling for me. Your presence is a beautiful gift in my life. I wish your life stays filled with smiles forever.","May your name live in every joy,\nMay your happiness always stay.\nKeep smiling just like this,\nYou are special in every way."],
+["You are my galaxy","In this vast world, everyone has their own little universe. In my universe, your place is the most special. Just like stars shine in the sky, you make my life beautiful.","You are my sky full of stars,\nThe wish of my every prayer.\nHowever big this world may be,\nYou are the one most special to me."],
+["You are the moonlight","However silent the night may be, the moon makes it beautiful with its light. Having you in my life feels just like that. Your happiness matters a lot to me.","The moon makes the night glow,\nYour smile makes my world shine.\nWhether you are near or far,\nYou have a special place in my heart."],
+["Every heartbeat","Some feelings cannot be fully expressed in words. I feel something just like that for you. I wish you always feel supported and appreciated.","I send my wishes through the breeze,\nAnd hope your days are filled with peace.\nJust understand this much,\nYou are special to me."],
+["From the depths of my heart","Some things cannot be said, only felt. That is what I feel for you. I wish you never feel alone. My support will always be with you at every step.","Words cannot fully express,\nThe feelings I hold inside.\nJust know this much,\nYou mean everything to me."],
+["The most beautiful part","On the last page of this little story, I just want to say that you are very special to me. My feelings are sincere, and I wish your smile always stays.","You are the beautiful part of my world,\nA lovely thought in every dream.\nKeep smiling and shining always,\nYou mean more than words can say."]
+],
+online:[
+["An online feeling","Since the day I started talking to you online, you have become a special feeling for me. Even across the screen, your words make my day beautiful. Sometimes a small message brings a smile to my face.","Talking online has a different feeling,\nYour message is special to me.\nThough far, you are close to my heart,\nA lovely part of my story."],
+["One message from you","Sometimes one message from you makes my whole day better. Whether the talk is short or long, talking to you always feels good. Distances have their place, but my feelings are sincere.","A notification brings a smile to me,\nYour words make my evening bright.\nDistance cannot change the joy,\nOf talking with you every night."],
+["Two hearts, one galaxy","The internet gave us a chance to connect, but it is our conversations that make this connection special. Even from far away, you stay in my thoughts, like stars shining from afar.","However far the distances may be,\nFeelings stay close to the heart.\nWhether online or offline,\nYou remain in my thoughts."],
+["Under the moon","Sometimes at night, looking at the sky, I feel how big the world is. Then I remember that despite these distances, we can still talk. Our little memories are precious to me.","The night under the moon is lovely,\nYour memory makes it bright.\nThough far, you feel close to me,\nA thought that stays every night."],
+["You in every message","Every small thing connected with you becomes a memory for me. I wish that we understand each other and respect each other's happiness. Every word of yours is special to me.","Every message holds a new world,\nEvery word is a lovely tune.\nYou are on the other side of the screen,\nYet close to my heart."],
+["From the depths of my heart","Some nights become special because of your thoughts. You are far, but your words are very close to my heart. I wish this connection stays as beautiful as it is now.","Your name in the silence of the night,\nA sweet message in the corner of my heart.\nThough far away, you are close to me,\nYou are the most special part of my life."],
+["Across the screen, close to the heart","On the last page of this story, I just want to say that distance does not matter. Your words and memories are close to my heart. I truly care about you.","Distance cannot change a feeling,\nNor take away a lovely memory.\nMay our paths stay connected,\nWith kindness and sincerity."]
+]
+}
+};
+
+/* ============ VOICE ADAPTATION ============ */
+function adaptVoice(text){
+  if(language!=="hindi"||relationship!=="Boyfriend")return text;
+  return text
+    .replace(/chahta/g,"chahti")
+    .replace(/sakta/g,"sakti")
+    .replace(/bhejta/g,"bhejti");
+}
+
+/* ============ RENDER STORY PAGE ============ */
+function renderStoryPage(n){
+  const page=$("page"+n);
+  const data=stories[language][mode][n-1];
+  if(!page||!data)return;
+
+  const lab=labels[language][n-1];
+  page.querySelector(".page-number").textContent=lab[0];
+  page.querySelector(".story-subtitle").textContent=lab[1];
+
+  const heading=page.querySelector(".heading");
+  const paragraph=page.querySelector(".story-text");
+  const shayari=page.querySelector(".shayari");
+
+  heading.textContent=data[0]+" — "+person;
+  paragraph.textContent=adaptVoice(data[1]);
+  shayari.classList.remove("reveal");
+  shayari.textContent=adaptVoice(data[2]);
+
+  void shayari.offsetWidth;
+  setTimeout(()=>shayari.classList.add("reveal"),650);
+
+  if(n===2)$("tapHint").textContent=ui[language].tap;
+  if(n===7)$("finalLove").textContent="I LOVE YOU "+person;
+}
+
+/* ============ PARTICLES ============ */
+function makeParticles(pageId,count){
+  const area=$(pageId).querySelector(".particle-area");
+  if(!area)return;
+  area.innerHTML="";
+  for(let i=0;i<count;i++){
+    const p=document.createElement("span");
+    p.className="particle";
+    p.style.left=Math.random()*100+"%";
+    p.style.animationDuration=(7+Math.random()*12)+"s";
+    p.style.animationDelay=(-Math.random()*15)+"s";
+    p.style.opacity=(.2+Math.random()*.7);
+    area.appendChild(p);
+  }
+}
+
+/* ============ BALLOONS ============ */
+function popBalloon(b){
+  if(b.dataset.popped)return;
+  b.dataset.popped="1";
+  const t=getComputedStyle(b).transform;
+  const base=(t&&t!=="none")?t:"";
+  b.style.animation="none";
+  b.style.transform=base;
+  void b.offsetWidth;
+  b.style.transition="transform .2s ease,opacity .2s ease";
+  b.style.transform=base+" scale(1.8)";
+  b.style.opacity="0";
+  setTimeout(()=>b.remove(),230);
+}
+
+function makeBalloons(){
+  const area=$("balloonArea");
+  area.innerHTML="";
+  const colors=["#f3b2c7","#f5d6a0","#c7b3f0","#9fd8e8","#f2a5a5","#b8e0b0"];
+  for(let i=0;i<16;i++){
+    const b=document.createElement("div");
+    b.className="balloon";
+    b.style.left=Math.random()*92+"%";
+    b.style.background=colors[Math.floor(Math.random()*colors.length)];
+    b.style.animationDuration=(9+Math.random()*8)+"s";
+    b.style.animationDelay=(-Math.random()*12)+"s";
+    b.addEventListener("click",()=>popBalloon(b));
+    area.appendChild(b);
+  }
+}
+
+/* ============ HEARTS ============ */
+function makeHearts(id,count){
+  const area=$(id);
+  if(!area)return;
+  area.innerHTML="";
+  const symbols=["♥","❤","♡"];
+  for(let i=0;i<count;i++){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    h.style.left=Math.random()*96+"%";
+    h.style.animationDuration=(8+Math.random()*7)+"s";
+    h.style.animationDelay=(-Math.random()*10)+"s";
+    h.style.fontSize=(18+Math.random()*20)+"px";
+    area.appendChild(h);
+  }
+}
+
+/* ============ SHOW PAGE ============ */
+function showPage(n){
+  showScreen("page"+n);
+  $("progressBar").style.width=(n/7*100)+"%";
+  renderStoryPage(n);
+  makeParticles("page"+n,30);
+
+  if(n===2)makeBalloons();
+  if(n===5)makeHearts("heartArea",22);
+  if(n===7)makeHearts("finalHearts",30);
+}
+
+/* ============ START STORY ============ */
+function startStory(){
+  const input=$("personName");
+  person=input.value.trim();
+  mode=$("loveMode").value;
+  language=$("language").value;
+  relationship=$("relationship").value;
+
+  if(!person){
+    input.classList.add("error");
+    toast(ui[language].noName);
+    input.focus();
+    return;
+  }
+
+  input.classList.remove("error");
+  clearTimeout(introTimer);
+  showPage(1);
+}
+
+$("startBtn").addEventListener("click",startStory);
+$("personName").addEventListener("keydown",e=>{if(e.key==="Enter")startStory()});
+$("personName").addEventListener("input",()=>$("personName").classList.remove("error"));
+
+document.querySelectorAll("[data-next]").forEach(btn=>{
+  btn.addEventListener("click",()=>showPage(Number(btn.dataset.next)));
+});
+
+document.querySelectorAll("[data-prev]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    const value=btn.dataset.prev;
+    if(value==="setup"){
+      $("progressBar").style.width="0";
+      showScreen("setup");
+    }else{
+      showPage(Number(value));
+    }
+  });
+});
+
+$("restartBtn").addEventListener("click",()=>{
+  $("personName").value="";
+  $("relationship").selectedIndex=0;
+  $("loveMode").selectedIndex=0;
+  $("language").selectedIndex=0;
+  person="";
+  $("progressBar").style.width="0";
+  showScreen("setup");
+});
+
+/* ============ SHARE ============ */
+$("shareBtn").addEventListener("click",async()=>{
+  const pages=stories[language][mode];
+  const allText="HARIOM — A CINEMA OF LOVE\n\n"+
+    pages.map((p,i)=>(i+1)+". "+p[0]+"\n"+adaptVoice(p[1])+"\n\n"+adaptVoice(p[2])).join("\n\n")+
+    "\n\nI LOVE YOU "+person;
+
+  if(navigator.share){
+    try{
+      await navigator.share({title:"HARIOM — A Cinema of Love",text:allText});
+    }catch(e){
+      if(e&&e.name!=="AbortError")toast(ui[language].shareFail);
+    }
+  }else{
+    try{
+      await navigator.clipboard.writeText(allText);
+      toast(ui[language].copied);
+    }catch(e){
+      toast(ui[language].shareFail);
+    }
+  }
+});
+
+/* ============ MUSIC (hariom.mp3) ============ */
+const musicBtn=$("musicBtn");
+
+musicBtn.addEventListener("click",()=>{
+  musicOn=!musicOn;
+  if(musicOn){
+    bgMusic.volume=0.85;
+    bgMusic.play().catch(()=>{
+      musicOn=false;
+      musicBtn.textContent="♫ MUSIC OFF";
+      musicBtn.classList.remove("playing");
+      toast("Music file (hariom.mp3) load nahi ho payi.");
+    });
+    musicBtn.textContent="♫ MUSIC ON";
+    musicBtn.classList.add("playing");
+  }else{
+    bgMusic.pause();
+    musicBtn.textContent="♫ MUSIC OFF";
+    musicBtn.classList.remove("playing");
+  }
+});
+
+/* ============ AUTOMATIC INTRO ============ */
+introTimer=setTimeout(()=>{
+  if($("intro").classList.contains("active"))showScreen("setup");
+},4000);
+
+/* ============ PRELOAD & AUTOPLAY VIDEOS WHEN PAGE BECOMES ACTIVE ============ */
+document.querySelectorAll(".bgVideo").forEach(v=>{
+  v.addEventListener("loadeddata",()=>{
+    if(v.closest(".screen.active"))v.play().catch(()=>{});
+  });
+});
+</script>
+</body>
+</html>
