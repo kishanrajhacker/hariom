@@ -284,6 +284,7 @@ button{cursor:pointer}
   inset:0;
   overflow:hidden;
   z-index:0;
+  background:#0a0510;
 }
 .video-bg video{
   position:absolute;
@@ -564,7 +565,7 @@ button{cursor:pointer}
 <!-- ============ PAGE 1 ============ -->
 <section id="page1" class="screen story page1">
   <div class="video-bg">
-    <video class="bgVideo" muted loop playsinline preload="auto" poster="">
+    <video class="bgVideo" muted loop playsinline preload="auto">
       <source src="video.mp4" type="video/mp4">
     </video>
   </div>
@@ -725,8 +726,9 @@ button{cursor:pointer}
   </div>
 </section>
 
-<!-- ============ AUDIO (hariom.mp3) ============ -->
+<!-- ============ AUDIO (hariom.mp3 with fallback to hariom.mp3.mpeg) ============ -->
 <audio id="bgMusic" loop preload="auto">
+  <source src="hariom.mp3" type="audio/mpeg">
   <source src="hariom.mp3.mpeg" type="audio/mpeg">
 </audio>
 
@@ -740,6 +742,7 @@ let relationship="Girlfriend";
 let musicOn=false;
 let introTimer=null;
 let toastTimer=null;
+let musicSourceIndex=0;
 
 const $=id=>document.getElementById(id);
 const bgMusic=$("bgMusic");
@@ -760,7 +763,6 @@ function showScreen(id){
   if(target)target.classList.add("active");
   $("progressWrap").classList.toggle("visible",id.startsWith("page"));
   window.scrollTo(0,0);
-  // Pause all videos except the active screen's video
   document.querySelectorAll(".bgVideo").forEach(v=>{
     if(v.closest(".screen.active")){
       v.play().catch(()=>{});
@@ -793,8 +795,8 @@ english:[
 };
 
 const ui={
-hindi:{tap:"BALLOONS PAR TAP KARKE UNHE PHODO",noName:"Pehle naam likhiye.",copied:"Poori kahani copy ho gayi!",shareFail:"Share nahi ho paya, dobara try karo."},
-english:{tap:"TAP THE BALLOONS TO POP THEM",noName:"Please enter a name first.",copied:"Complete story copied!",shareFail:"Could not share, please try again."}
+hindi:{tap:"BALLOONS PAR TAP KARKE UNHE PHODO",noName:"Pehle naam likhiye.",copied:"Poori kahani copy ho gayi!",shareFail:"Share nahi ho paya, dobara try karo.",musicFail:"Music file load nahi ho payi. Check karo: hariom.mp3 ya hariom.mp3.mpeg."},
+english:{tap:"TAP THE BALLOONS TO POP THEM",noName:"Please enter a name first.",copied:"Complete story copied!",shareFail:"Could not share, please try again.",musicFail:"Music file could not load. Check: hariom.mp3 or hariom.mp3.mpeg."}
 };
 
 /* ============ STORIES (7 pages) ============ */
@@ -1026,25 +1028,74 @@ $("shareBtn").addEventListener("click",async()=>{
   }
 });
 
-/* ============ MUSIC (hariom.mp3) ============ */
+/* ============================================================
+   MUSIC — ROBUST LOADER WITH FALLBACK
+   Tries hariom.mp3 first, then hariom.mp3.mpeg
+   ============================================================ */
 const musicBtn=$("musicBtn");
+const musicSources=[
+  "hariom.mp3",
+  "hariom.mp3.mpeg"
+];
+
+function setMusicBtnState(on){
+  musicBtn.textContent=on?"♫ MUSIC ON":"♫ MUSIC OFF";
+  musicBtn.classList.toggle("playing",on);
+}
+
+function tryLoadMusicSource(index){
+  if(index>=musicSources.length){
+    // All sources failed
+    musicOn=false;
+    setMusicBtnState(false);
+    toast(ui[language].musicFail||"Music file load nahi ho payi.");
+    return;
+  }
+  const src=musicSources[index];
+  bgMusic.src=src;
+  bgMusic.load();
+  // Wait a moment then try to play
+  bgMusic.play().then(()=>{
+    musicOn=true;
+    setMusicBtnState(true);
+  }).catch(()=>{
+    // Try next source
+    tryLoadMusicSource(index+1);
+  });
+}
 
 musicBtn.addEventListener("click",()=>{
-  musicOn=!musicOn;
   if(musicOn){
-    bgMusic.volume=0.85;
-    bgMusic.play().catch(()=>{
-      musicOn=false;
-      musicBtn.textContent="♫ MUSIC OFF";
-      musicBtn.classList.remove("playing");
-      toast("Music file (hariom.mp3) load nahi ho payi.");
-    });
-    musicBtn.textContent="♫ MUSIC ON";
-    musicBtn.classList.add("playing");
-  }else{
     bgMusic.pause();
-    musicBtn.textContent="♫ MUSIC OFF";
-    musicBtn.classList.remove("playing");
+    musicOn=false;
+    setMusicBtnState(false);
+    return;
+  }
+  // Attempt to play current source
+  bgMusic.volume=0.85;
+  bgMusic.play().then(()=>{
+    musicOn=true;
+    setMusicBtnState(true);
+  }).catch(()=>{
+    // Current source failed — try fallback list from start
+    tryLoadMusicSource(0);
+  });
+});
+
+/* Detect if the current audio source errors out and auto-fallback */
+bgMusic.addEventListener("error",()=>{
+  if(musicOn){
+    // Try next source
+    musicSourceIndex++;
+    if(musicSourceIndex<musicSources.length){
+      bgMusic.src=musicSources[musicSourceIndex];
+      bgMusic.load();
+      bgMusic.play().catch(()=>{});
+    }else{
+      musicOn=false;
+      setMusicBtnState(false);
+      toast(ui[language].musicFail||"Music file load nahi ho payi.");
+    }
   }
 });
 
